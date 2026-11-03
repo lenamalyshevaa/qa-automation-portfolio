@@ -35,18 +35,4 @@ class TestRun:
         all_tests  = len(self.tests)
         return(f"Всего: {all_tests}, прошло: {summary.get('passed', 0)}, упало: {summary.get('failed', 0)}, успешность: {self.success_rate()}")
 
-run = TestRun()
 
-run.add_result("test_login", "passed")
-run.add_result("test_payment", "failed")
-run.add_result("test_export", "skipped")
-
-print(run.summary())
-print(run.failed())
-print(run.success_rate())
-try:
-    run.add_result("test_x", "broken")
-except ValueError as e:
-    print("Поймали:", e)
-
-print(run.report())
