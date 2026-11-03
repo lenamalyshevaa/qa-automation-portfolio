@@ -13,7 +13,7 @@ class TestRun:
         total = {}
         for status in self.tests.values():
             total[status] = total.get(status, 0) +1
-            return total
+        return total
 
     def failed(self):
         failed_tests = []
@@ -28,8 +28,12 @@ class TestRun:
         for status in self.tests.values():
             if status == 'passed': passed += 1
         if passed == 0: return 0 
-
         else: return round((passed/all_tests) * 100)
+
+    def report(self):
+        summary = self.summary()
+        all_tests  = len(self.tests)
+        return(f"Всего: {all_tests}, прошло: {summary.get('passed', 0)}, упало: {summary.get('failed', 0)}, успешность: {self.success_rate()}")
 
 run = TestRun()
 
@@ -44,3 +48,5 @@ try:
     run.add_result("test_x", "broken")
 except ValueError as e:
     print("Поймали:", e)
+
+print(run.report())
