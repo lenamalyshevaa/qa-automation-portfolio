@@ -6,3 +6,14 @@ TIMEOUT = 15
 def test_ping(base_url):
     response = requests.get(f"{base_url}/ping", timeout=TIMEOUT)
     assert response.status_code == 201
+
+
+def test_get_booking_ids(base_url):
+    response = requests.get(f"{base_url}/booking", timeout=TIMEOUT)
+    assert response.status_code == 200
+    data = response.json()
+    assert isinstance(data, list)
+    assert data, "booking list is empty"
+    assert all(isinstance(item, dict) for item in data)
+    assert all(isinstance(item.get("bookingid"), int) for item in data)
+    assert all(item.get("bookingid") > 0 for item in data)
