@@ -1,0 +1,8 @@
+[
+    {"name": "test_login", "status": "passed", "duration": 1.2},
+    {"name": "test_logout", "status": "passed", "duration": 0.4},
+    {"name": "test_payment", "status": "failed", "duration": 3.8},
+    {"name": "test_export", "status": "skipped", "duration": 0},
+    {"name": "test_search", "status": "failed", "duration": 2.1},
+    {"name": "test_profile", "status": "passed", "duration": 0.9}
+]
