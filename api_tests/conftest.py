@@ -18,3 +18,11 @@ def payload():
 def base_url():
     return "https://restful-booker.herokuapp.com"
 
+
+@pytest.fixture
+def create_booking(base_url, payload):
+    response = requests.post(f"{base_url}/booking", json=payload, timeout=TIMEOUT)
+    data = response.json()
+    booking_id = data.get('bookingid')
+    if booking_id > 0:
+        return booking_id

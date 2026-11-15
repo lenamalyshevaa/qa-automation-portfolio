@@ -26,3 +26,16 @@ def test_post_booking_data(base_url, payload):
     assert isinstance(data.get("bookingid"), int)
     assert data.get("bookingid") > 0
     assert data["booking"] == payload
+
+
+def test_get_created_booking(base_url, create_booking, payload):
+    booking_id = create_booking
+    payload = payload
+    response = requests.get(f"{base_url}/booking/{booking_id}", timeout=TIMEOUT)
+    assert response.status_code == 200
+    assert response.json() == payload
+
+
+
+ 
+
