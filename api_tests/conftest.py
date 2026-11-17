@@ -1,7 +1,7 @@
 import pytest
 import requests
+from config import TIMEOUT
 
-TIMEOUT = 15
 
 @pytest.fixture
 def payload():
@@ -22,7 +22,6 @@ def base_url():
 @pytest.fixture
 def create_booking(base_url, payload):
     response = requests.post(f"{base_url}/booking", json=payload, timeout=TIMEOUT)
-    data = response.json()
-    booking_id = data.get('bookingid')
-    if booking_id > 0:
-        return booking_id
+    assert response.status_code == 200
+    booking_id = response.json()["bookingid"]
+    return booking_id

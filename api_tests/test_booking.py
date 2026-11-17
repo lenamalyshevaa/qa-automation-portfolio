@@ -1,7 +1,7 @@
 import requests
-import pytest
 
-TIMEOUT = 15
+from config import TIMEOUT
+
 
 def test_ping(base_url):
     response = requests.get(f"{base_url}/ping", timeout=TIMEOUT)
@@ -30,12 +30,6 @@ def test_post_booking_data(base_url, payload):
 
 def test_get_created_booking(base_url, create_booking, payload):
     booking_id = create_booking
-    payload = payload
     response = requests.get(f"{base_url}/booking/{booking_id}", timeout=TIMEOUT)
     assert response.status_code == 200
     assert response.json() == payload
-
-
-
- 
-
