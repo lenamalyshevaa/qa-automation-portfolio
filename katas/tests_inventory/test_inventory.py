@@ -1,0 +1,54 @@
+import pytest
+
+INVALID_QTY = [0, -1]
+INVALID_QTY_IDS = ["zero", "negative"]
+
+# tests for add function
+class TestInventoryAdd:
+    def test_add(self, inventory_with_items):
+        inventory_with_items.add('pencil', 3)
+        assert inventory_with_items.count('pencil') == 3
+
+    def test_add_existing_item(self, inventory_with_items):
+        inventory_with_items.add('pen', 2)
+        assert inventory_with_items.count('pen') == 7
+
+    @pytest.mark.parametrize("qty", INVALID_QTY, ids=INVALID_QTY_IDS)
+    def test_add_invalid_quantity(self, inventory_with_items, qty):
+        with pytest.raises(ValueError, match="больше нуля"):
+            inventory_with_items.add('pen', qty)
+        assert inventory_with_items.count('pen') == 5
+
+    def test_add_new_item_zero_quantity(self, inventory_with_items):
+        with pytest.raises(ValueError):
+            inventory_with_items.add('pencil', 0)
+        assert 'pencil' not in inventory_with_items.products
+
+
+# tests for remove function
+class TestInventoryRemove:
+    def test_remove(self, inventory_with_items):
+        inventory_with_items.remove('pen', 2)
+        assert inventory_with_items.count('pen') == 3
+
+    def test_remove_insufficient_quantity(self, inventory_with_items):
+        with pytest.raises(ValueError, match="Недостаточное"):
+            inventory_with_items.remove('pen', 6)
+        assert inventory_with_items.count('pen') == 5
+
+    def test_remove_nonexistent_item(self, inventory_with_items):
+        with pytest.raises(ValueError, match="Недостаточное"):
+            inventory_with_items.remove('calculator', 1)
+        assert inventory_with_items.products.get('calculator', 0) == 0
+
+    def test_remove_exact_quantity(self, inventory_with_items):
+        inventory_with_items.remove('pen', 5)
+        assert inventory_with_items.count('pen') == 0
+        assert 'pen' not in inventory_with_items.products
+
+    @pytest.mark.parametrize("qty", INVALID_QTY, ids=INVALID_QTY_IDS)
+    def test_remove_invalid_quantity(self, inventory_with_items, qty):
+        with pytest.raises(ValueError, match="больше нуля"):
+            inventory_with_items.remove('pen', qty)
+        assert inventory_with_items.count('pen') == 5
+
