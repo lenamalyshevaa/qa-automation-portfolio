@@ -25,3 +25,12 @@ def create_booking(base_url, payload):
     assert response.status_code == 200
     booking_id = response.json()["bookingid"]
     return booking_id
+
+
+@pytest.fixture
+def myheader(base_url):
+    response = requests.post(f'{base_url}/auth', json={"username" : "admin", "password" : "password123"}, timeout=TIMEOUT)
+    assert response.status_code == 200
+    token = response.json()['token']
+    headers={"Cookie": f"token={token}"}
+    return headers

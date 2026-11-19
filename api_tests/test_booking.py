@@ -33,3 +33,10 @@ def test_get_created_booking(base_url, create_booking, payload):
     response = requests.get(f"{base_url}/booking/{booking_id}", timeout=TIMEOUT)
     assert response.status_code == 200
     assert response.json() == payload
+
+
+def test_delete_booking(base_url, create_booking, myheader):
+    response = requests.delete(f"{base_url}/booking/{create_booking}", headers=myheader, timeout=TIMEOUT)
+    assert response.status_code == 201 
+    check = requests.get(f"{base_url}/booking/{create_booking}", timeout=TIMEOUT)
+    assert check.status_code == 404 
