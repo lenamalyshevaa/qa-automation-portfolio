@@ -40,3 +40,11 @@ def test_delete_booking(base_url, create_booking, myheader):
     assert response.status_code == 201 
     check = requests.get(f"{base_url}/booking/{create_booking}", timeout=TIMEOUT)
     assert check.status_code == 404 
+
+
+def test_delete_without_token(base_url, create_booking, payload):
+    response = requests.delete(f"{base_url}/booking/{create_booking}", timeout=TIMEOUT)
+    assert response.status_code == 403
+    check = requests.get(f"{base_url}/booking/{create_booking}", timeout=TIMEOUT)
+    assert check.status_code == 200
+    assert check.json() == payload
