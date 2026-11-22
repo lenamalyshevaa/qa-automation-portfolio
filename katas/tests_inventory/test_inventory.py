@@ -39,7 +39,7 @@ class TestInventoryRemove:
     def test_remove_nonexistent_item(self, inventory_with_items):
         with pytest.raises(ValueError, match="Недостаточное"):
             inventory_with_items.remove('calculator', 1)
-        assert inventory_with_items.products.get('calculator', 0) == 0
+        assert  'calculator' not in inventory_with_items.products
 
     def test_remove_exact_quantity(self, inventory_with_items):
         inventory_with_items.remove('pen', 5)
@@ -61,9 +61,9 @@ class TestInventoryCount:
     def test_count_nonexistent_item(self, inventory_with_items):
         assert inventory_with_items.count('pencil') == 0
 
-    # test_add_existing_item
-    # test_remove_exact_quantity
-    # test_remove
+    # also covered by TestInventoryAdd::test_add_existing_item
+    # also covered by TestInventoryRemove::test_remove_exact_quantity
+    # also covered by TestInventoryRemove::test_remove
 
 
 # tests for total function
@@ -79,7 +79,7 @@ class TestInventoryTotal:
         inventory_with_items.remove('pen', 2)
         assert inventory_with_items.total() == 3
 
-    # test_after_clearing_inventory
+    # also covered by TestInventoryClear::test_after_clearing_inventory
 
 
 # tests for clear function 
