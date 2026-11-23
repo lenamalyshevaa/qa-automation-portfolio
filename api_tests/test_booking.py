@@ -1,4 +1,5 @@
 import copy
+import pytest
 import requests
 from config import TIMEOUT
 
@@ -79,9 +80,39 @@ class TestNegative:
         response = requests.get(f'{base_url}/booking/999999999', timeout=TIMEOUT)
         assert response.status_code == 404
 
+    @pytest.mark.xfail(reason="сервер принимает цену строкой: отвечает 200 и сохраняет totalprice = null")
+    def test_create_booking_price_as_string(self, base_url, payload):
+        broken_payload = copy.deepcopy(payload)
+        broken_payload['totalprice'] = 'one hundred'
+        response = requests.post(f"{base_url}/booking", json=broken_payload, timeout=TIMEOUT)
+        assert response.status_code == 400
+
     def test_delete_without_token(self, base_url, create_booking, payload):
         response = requests.delete(f"{base_url}/booking/{create_booking}", timeout=TIMEOUT)
         assert response.status_code == 403
         check = requests.get(f"{base_url}/booking/{create_booking}", timeout=TIMEOUT)
         assert check.status_code == 200
         assert check.json() == payload
+
+    @pytest.mark.xfail(reason="сервер отбрасывает дробную часть: сохраняет 99 вместо 99.99")
+    def test_float_price(self, base_url, payload):
+        broken_payload = copy.deepcopy(payload)
+        broken_payload['totalprice'] = 99.99
+        response = requests.post(f"{base_url}/booking", json=broken_payload, timeout=TIMEOUT)
+        assert response.status_code == 200
+        data = response.json()
+        assert data['booking']['totalprice'] == 99.99
+        get_response = requests.get(f"{base_url}/booking/{data['bookingid']}")
+        assert get_response.status_code == 200
+        get_data = get_response.json()
+        assert get_data['totalprice'] == 99.99
+
+    @pytest.mark.xfail(reason="сервер принимает checkout раньше checkin: отвечает 200 и сохраняет")
+    def test_checkout_earlier_than_checkin(self, base_url, payload):
+        broken_payload = copy.deepcopy(payload)
+        broken_payload['bookingdates']['checkout'] = '2025-01-01'
+        response = requests.post(f"{base_url}/booking", json=broken_payload, timeout=TIMEOUT)
+        print(response.text)
+        assert response.status_code == 400
+    
+
