@@ -8,7 +8,6 @@ class TestPositive:
         response = requests.get(f"{base_url}/ping", timeout=TIMEOUT)
         assert response.status_code == 201
 
-
     def test_get_booking_ids(self, base_url):
         response = requests.get(f"{base_url}/booking", timeout=TIMEOUT)
         assert response.status_code == 200
@@ -19,7 +18,6 @@ class TestPositive:
         assert all(isinstance(item.get("bookingid"), int) for item in data)
         assert all(item.get("bookingid") > 0 for item in data)
 
-
     def test_post_booking_data(self, base_url, payload):
         response = requests.post(f"{base_url}/booking", json=payload, timeout=TIMEOUT)
         assert response.status_code == 200
@@ -28,20 +26,16 @@ class TestPositive:
         assert data.get("bookingid") > 0
         assert data["booking"] == payload
 
-
     def test_get_created_booking(self, base_url, create_booking, payload):
-        booking_id = create_booking
-        response = requests.get(f"{base_url}/booking/{booking_id}", timeout=TIMEOUT)
+        response = requests.get(f"{base_url}/booking/{create_booking}", timeout=TIMEOUT)
         assert response.status_code == 200
         assert response.json() == payload
-
 
     def test_delete_booking(self, base_url, create_booking, myheader):
         response = requests.delete(f"{base_url}/booking/{create_booking}", headers=myheader, timeout=TIMEOUT)
         assert response.status_code == 201 
         check = requests.get(f"{base_url}/booking/{create_booking}", timeout=TIMEOUT)
         assert check.status_code == 404 
-
 
     def test_update_booking(self, base_url, payload, create_booking, myheader):
         corrected_payload = copy.deepcopy(payload)
@@ -54,7 +48,6 @@ class TestPositive:
         assert get_booking.status_code == 200
         assert get_booking.json() == corrected_payload
 
-
     def test_partial_update_booking(self, base_url, payload, create_booking, myheader): 
         changed = { "firstname" : "James"}
         response = requests.patch(f"{base_url}/booking/{create_booking}", json=changed, headers=myheader, timeout=TIMEOUT)
@@ -63,8 +56,6 @@ class TestPositive:
         assert response.json() == expected
         get_response = requests.get(f"{base_url}/booking/{create_booking}", timeout=TIMEOUT)
         assert get_response.json() == expected
-
-
 
 
 class TestNegative:
@@ -114,5 +105,14 @@ class TestNegative:
         response = requests.post(f"{base_url}/booking", json=broken_payload, timeout=TIMEOUT)
         print(response.text)
         assert response.status_code == 400
-    
 
+    @pytest.mark.xfail(reason="возвращает неверный код: при попытке удалить несуществующий ресур сервер возвращает код 405 вместо 404")
+    def test_delete_nonexistent_booking(self, base_url, myheader):
+        response = requests.delete(f"{base_url}/booking/9999", headers=myheader, timeout=TIMEOUT)
+        assert response.status_code == 404
+
+    @pytest.mark.xfail(reason="возвращает неверный код: при попытке изменить несуществующий ресур сервер возвращает код 405 вместо 404")
+    def test_put_nonexistent_booking(self, base_url, payload, myheader):
+        response = requests.put(f"{base_url}/booking/9999", json=payload, headers=myheader, timeout=TIMEOUT)
+        assert response.status_code == 404
+    
