@@ -102,7 +102,7 @@ class TestNegative:
         assert response.status_code == 200
         data = response.json()
         assert data['booking']['totalprice'] == 99.99
-        get_response = requests.get(f"{base_url}/booking/{data['bookingid']}")
+        get_response = requests.get(f"{base_url}/booking/{data['bookingid']}", timeout=TIMEOUT)
         assert get_response.status_code == 200
         get_data = get_response.json()
         assert get_data['totalprice'] == 99.99
