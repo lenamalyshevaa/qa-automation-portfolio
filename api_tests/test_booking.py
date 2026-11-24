@@ -115,4 +115,13 @@ class TestNegative:
     def test_put_nonexistent_booking(self, base_url, payload, myheader):
         response = requests.put(f"{base_url}/booking/9999", json=payload, headers=myheader, timeout=TIMEOUT)
         assert response.status_code == 404
+
+    @pytest.mark.xfail(reason="принимает бронирование без имени: отвечает 200 и сохраняет firstname = ''")
+    def test_post_empty_firstname(self, base_url, payload):
+        broken_payload = copy.deepcopy(payload)
+        broken_payload['firstname'] = ''
+        response = requests.post(f"{base_url}/booking", json=broken_payload, timeout=TIMEOUT)
+        print(response.json())
+        assert response.status_code == 404
     
+
