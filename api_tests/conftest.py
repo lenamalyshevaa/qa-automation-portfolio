@@ -1,3 +1,4 @@
+import copy
 import pytest
 import requests
 from config import TIMEOUT
@@ -34,3 +35,13 @@ def myheader(base_url):
     token = response.json()['token']
     headers={"Cookie": f"token={token}"}
     return headers
+
+
+@pytest.fixture
+def booking_with_str_price(base_url, payload):
+    new_payload = copy.deepcopy(payload)
+    new_payload['totalprice'] = 'one hundred'
+    response = requests.post(f"{base_url}/booking", json=new_payload, timeout=TIMEOUT)
+    assert response.status_code == 200
+    data = response.json()
+    return data
