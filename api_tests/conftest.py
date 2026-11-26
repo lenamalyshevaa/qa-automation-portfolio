@@ -20,7 +20,7 @@ def base_url():
 
 
 @pytest.fixture
-def create_booking(base_url, payload):
+def booking_id(base_url, payload):
     response = requests.post(f"{base_url}/booking", json=payload, timeout=TIMEOUT)
     assert response.status_code == 200
     booking_id = response.json()["bookingid"]

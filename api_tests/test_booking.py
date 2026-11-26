@@ -26,45 +26,45 @@ class TestPositive:
         assert data.get("bookingid") > 0
         assert data["booking"] == payload
 
-    def test_get_created_booking(self, base_url, create_booking, payload):
-        response = requests.get(f"{base_url}/booking/{create_booking}", timeout=TIMEOUT)
+    def test_get_created_booking(self, base_url, booking_id, payload):
+        response = requests.get(f"{base_url}/booking/{booking_id}", timeout=TIMEOUT)
         assert response.status_code == 200
         assert response.json() == payload
 
-    def test_delete_booking(self, base_url, create_booking, myheader):
-        response = requests.delete(f"{base_url}/booking/{create_booking}", headers=myheader, timeout=TIMEOUT)
+    def test_delete_booking(self, base_url, booking_id, myheader):
+        response = requests.delete(f"{base_url}/booking/{booking_id}", headers=myheader, timeout=TIMEOUT)
         assert response.status_code == 201 
-        check = requests.get(f"{base_url}/booking/{create_booking}", timeout=TIMEOUT)
+        check = requests.get(f"{base_url}/booking/{booking_id}", timeout=TIMEOUT)
         assert check.status_code == 404 
 
-    def test_update_booking(self, base_url, payload, create_booking, myheader):
+    def test_update_booking(self, base_url, payload, booking_id, myheader):
         corrected_payload = copy.deepcopy(payload)
         corrected_payload['totalprice'] = 50
         corrected_payload['depositpaid'] = True
-        response = requests.put(f"{base_url}/booking/{create_booking}", json=corrected_payload, headers=myheader, timeout=TIMEOUT)
+        response = requests.put(f"{base_url}/booking/{booking_id}", json=corrected_payload, headers=myheader, timeout=TIMEOUT)
         assert response.status_code == 200 
         assert response.json() == corrected_payload
-        get_booking = requests.get(f"{base_url}/booking/{create_booking}", timeout=TIMEOUT)
+        get_booking = requests.get(f"{base_url}/booking/{booking_id}", timeout=TIMEOUT)
         assert get_booking.status_code == 200
         assert get_booking.json() == corrected_payload
 
-    def test_partial_update_booking(self, base_url, payload, create_booking, myheader): 
+    def test_partial_update_booking(self, base_url, payload, booking_id, myheader): 
         changed = { "firstname" : "James"}
-        response = requests.patch(f"{base_url}/booking/{create_booking}", json=changed, headers=myheader, timeout=TIMEOUT)
+        response = requests.patch(f"{base_url}/booking/{booking_id}", json=changed, headers=myheader, timeout=TIMEOUT)
         assert response.status_code == 200
         expected = {**payload, **changed}
         assert response.json() == expected
-        get_response = requests.get(f"{base_url}/booking/{create_booking}", timeout=TIMEOUT)
+        get_response = requests.get(f"{base_url}/booking/{booking_id}", timeout=TIMEOUT)
         assert get_response.json() == expected
 
 
 class TestNegative:
-    def test_put_missing_field(self, base_url, payload, create_booking, myheader):
+    def test_put_missing_field(self, base_url, payload, booking_id, myheader):
         broken_payload = copy.deepcopy(payload)
         del broken_payload['lastname']
-        response = requests.put(f"{base_url}/booking/{create_booking}", json=broken_payload, headers=myheader, timeout=TIMEOUT)
+        response = requests.put(f"{base_url}/booking/{booking_id}", json=broken_payload, headers=myheader, timeout=TIMEOUT)
         assert response.status_code == 400
-        get_response = requests.get(f"{base_url}/booking/{create_booking}", timeout=TIMEOUT)
+        get_response = requests.get(f"{base_url}/booking/{booking_id}", timeout=TIMEOUT)
         assert get_response.json() == payload
 
     def test_get_nonexistent_booking(self, base_url):
@@ -78,10 +78,10 @@ class TestNegative:
         response = requests.post(f"{base_url}/booking", json=broken_payload, timeout=TIMEOUT)
         assert response.status_code == 400
 
-    def test_delete_without_token(self, base_url, create_booking, payload):
-        response = requests.delete(f"{base_url}/booking/{create_booking}", timeout=TIMEOUT)
+    def test_delete_without_token(self, base_url, booking_id, payload):
+        response = requests.delete(f"{base_url}/booking/{booking_id}", timeout=TIMEOUT)
         assert response.status_code == 403
-        check = requests.get(f"{base_url}/booking/{create_booking}", timeout=TIMEOUT)
+        check = requests.get(f"{base_url}/booking/{booking_id}", timeout=TIMEOUT)
         assert check.status_code == 200
         assert check.json() == payload
 
