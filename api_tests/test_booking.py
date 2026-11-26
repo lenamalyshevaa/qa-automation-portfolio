@@ -1,7 +1,7 @@
 import copy
 import pytest
 import requests
-from config import TIMEOUT
+from config import TIMEOUT, NONEXISTENT_ID
 
 class TestPositive:
     def test_ping(self, base_url):
@@ -68,7 +68,7 @@ class TestNegative:
         assert get_response.json() == payload
 
     def test_get_nonexistent_booking(self, base_url):
-        response = requests.get(f'{base_url}/booking/999999999', timeout=TIMEOUT)
+        response = requests.get(f'{base_url}/booking/{NONEXISTENT_ID}', timeout=TIMEOUT)
         assert response.status_code == 404
 
     @pytest.mark.xfail(reason="сервер принимает цену строкой: отвечает 200 и сохраняет totalprice = null")
@@ -107,12 +107,12 @@ class TestNegative:
 
     @pytest.mark.xfail(reason="возвращает неверный код: при попытке удалить несуществующий ресурс сервер возвращает код 405 вместо 404")
     def test_delete_nonexistent_booking(self, base_url, myheader):
-        response = requests.delete(f"{base_url}/booking/9999", headers=myheader, timeout=TIMEOUT)
+        response = requests.delete(f"{base_url}/booking/{NONEXISTENT_ID}", headers=myheader, timeout=TIMEOUT)
         assert response.status_code == 404
 
     @pytest.mark.xfail(reason="возвращает неверный код: при попытке изменить несуществующий ресурс сервер возвращает код 405 вместо 404")
     def test_put_nonexistent_booking(self, base_url, payload, myheader):
-        response = requests.put(f"{base_url}/booking/9999", json=payload, headers=myheader, timeout=TIMEOUT)
+        response = requests.put(f"{base_url}/booking/{NONEXISTENT_ID}", json=payload, headers=myheader, timeout=TIMEOUT)
         assert response.status_code == 404
 
     @pytest.mark.xfail(reason="принимает бронирование без имени: отвечает 200 и сохраняет firstname = ''")
