@@ -24,3 +24,8 @@ def test_summary(run):
 def test_failed(run):
     assert run.failed() == ['first']
 
+@pytest.mark.parametrize('status',['', 'broken', 'PASSED'])
+def test_param_add_result(run, status):
+    with pytest.raises(ValueError, match="wrong status"):
+        run.add_result('test_x', status)
+
