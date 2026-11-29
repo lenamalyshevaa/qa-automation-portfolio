@@ -29,3 +29,6 @@ def test_param_add_result(run, status):
     with pytest.raises(ValueError, match="wrong status"):
         run.add_result('test_x', status)
 
+def test_success_rate_empty():
+    empty_run = TestRun()
+    assert empty_run.success_rate() == 0
