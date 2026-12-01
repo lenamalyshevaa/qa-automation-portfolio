@@ -11,3 +11,8 @@ def test_guests_from_belgrade(db):
     rows = db.execute('SELECT name FROM guests where city = "Belgrade"').fetchall()
     assert rows == [('Anna',), ('Vera',)]
 
+#test_guests_without_bookings: запрос 7 возвращает только Gleb;
+def test_guests_without_bookings(db):
+    rows = db.execute("SELECT g.name FROM guests g left join bookings b on g.id = b.guest_id where b.id is NULL").fetchall()
+    assert rows == [('Gleb',)]
+
