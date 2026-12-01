@@ -1,0 +1,13 @@
+import sqlite3
+from pathlib import Path
+
+# __file__ — это переменная, которую Python создаёт сам в каждом файле .py. 
+# Объявлять её не нужно. В ней лежит путь к тому файлу, в котором написан этот код.
+
+
+#Позитивные:
+#test_guests_from_belgrade: запрос 1 возвращает Anna и Vera;
+def test_guests_from_belgrade(db):
+    rows = db.execute('SELECT name FROM guests where city = "Belgrade"').fetchall()
+    assert rows == [('Anna',), ('Vera',)]
+
