@@ -8,7 +8,7 @@ from pathlib import Path
 #Позитивные:
 #test_guests_from_belgrade: запрос 1 возвращает Anna и Vera;
 def test_guests_from_belgrade(db):
-    rows = db.execute('SELECT name FROM guests where city = "Belgrade"').fetchall()
+    rows = db.execute("SELECT name FROM guests where city = 'Belgrade' ORDER BY name").fetchall()
     assert rows == [('Anna',), ('Vera',)]
 
 #test_guests_without_bookings: запрос 7 возвращает только Gleb;
@@ -18,6 +18,5 @@ def test_guests_without_bookings(db):
 
 #test_total_price: сумма в центах 26000.
 def test_total_price(db):
-    rows = db.execute("SELECT sum(price_cents) from bookings").fetchone()[0]
-    print(rows)
-    assert rows == 26000
+    total = db.execute("SELECT sum(price_cents) from bookings").fetchone()[0]
+    assert total == 26000
