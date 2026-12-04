@@ -1,5 +1,6 @@
 import sqlite3
 from pathlib import Path
+import pytest
 
 # __file__ — это переменная, которую Python создаёт сам в каждом файле .py. 
 # Объявлять её не нужно. В ней лежит путь к тому файлу, в котором написан этот код.
@@ -20,3 +21,18 @@ def test_guests_without_bookings(db):
 def test_total_price(db):
     total = db.execute("SELECT sum(price_cents) from bookings").fetchone()[0]
     assert total == 26000
+
+#Негативные, через pytest.raises(sqlite3.IntegrityError):
+@pytest.mark.parametrize(
+    "guest_id, price_cents, checkin, checkout, error",
+    [
+        (99, 5000, "2026-01-01", "2026-01-05", "FOREIGN KEY"),
+    ],
+    ids=["unknown_guest"],
+)
+def test_invalid_booking(db, guest_id, price_cents, checkin, checkout, error):
+    with pytest.raises(sqlite3.IntegrityError, match=error):
+        db.execute(
+            "INSERT INTO bookings(guest_id, price_cents, checkin, checkout) VALUES (?, ?, ?, ?)",
+            (guest_id, price_cents, checkin, checkout),
+        )
