@@ -27,8 +27,10 @@ def test_total_price(db):
     "guest_id, price_cents, checkin, checkout, error",
     [
         (99, 5000, "2026-01-01", "2026-01-05", "FOREIGN KEY"),
+        (1, -100, "2026-01-01", "2026-01-05", "price_cents >= 0"),
+        (1, 5000, "2026-01-05", "2026-01-01", "checkout > checkin"),
     ],
-    ids=["unknown_guest"],
+    ids=["unknown_guest", "negative_price", "checkout_before_checkin"],
 )
 def test_invalid_booking(db, guest_id, price_cents, checkin, checkout, error):
     with pytest.raises(sqlite3.IntegrityError, match=error):
