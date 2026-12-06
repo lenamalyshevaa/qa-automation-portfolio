@@ -1,4 +1,6 @@
 class TestRun: 
+    __test__ = False
+
     def __init__(self):
         self.tests = {}
 
