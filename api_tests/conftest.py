@@ -1,4 +1,5 @@
 import copy
+import os
 import pytest
 import requests
 from config import TIMEOUT
@@ -17,7 +18,7 @@ def payload():
 
 @pytest.fixture
 def base_url():
-    return "https://restful-booker.herokuapp.com"
+    return os.environ.get("BASE_URL", "https://restful-booker.herokuapp.com")
 
 
 @pytest.fixture
