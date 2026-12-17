@@ -78,6 +78,13 @@ class TestNegative:
         response = requests.post(f"{base_url}/booking", json=broken_payload, timeout=TIMEOUT)
         assert response.status_code == 400
 
+    @pytest.mark.xfail(reason="при неверном пароле сервер отвечает 200 вместо 401 (токен не выдаётся)")
+    def test_auth_create_token_wrong_password(self, base_url):
+        credentials = {"username" : "admin", "password" : "wrong"}
+        response = requests.post(f"{base_url}/auth", json=credentials, timeout=TIMEOUT)
+        assert response.status_code == 401
+        assert "token" not in response.json()
+
     def test_delete_without_token(self, base_url, booking_id, payload):
         response = requests.delete(f"{base_url}/booking/{booking_id}", timeout=TIMEOUT)
         assert response.status_code == 403

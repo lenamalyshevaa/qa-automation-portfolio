@@ -12,4 +12,4 @@ class Booking(BaseModel):
     totalprice: int | float
     depositpaid: bool
     bookingdates: BookingDates
-    additionalneeds: str | None
+    additionalneeds: str | None = None
