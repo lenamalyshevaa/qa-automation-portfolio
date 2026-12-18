@@ -1,3 +1,5 @@
+![Tests](https://github.com/lenamalyshevaa/qa-automation-portfolio/actions/workflows/tests.yml/badge.svg)
+
 # QA Automation Portfolio
 
 Портфолио по автоматизации тестирования на Python.
