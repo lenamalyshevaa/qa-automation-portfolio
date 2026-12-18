@@ -22,3 +22,19 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: pytest sql -v
+
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: mwinteringham/restful-booker
+          path: restful-booker
+      - run: docker compose up -d --build
+        working-directory: restful-booker
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: ./run_local_tests.sh http://localhost:3001
