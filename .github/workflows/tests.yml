@@ -12,7 +12,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: pytest unit_tests -v
-    
+
   sql:
     runs-on: ubuntu-latest
     steps:
