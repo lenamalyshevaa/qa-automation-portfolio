@@ -10,7 +10,7 @@ import pytest
 #test_guests_from_belgrade: запрос 1 возвращает Anna и Vera;
 def test_guests_from_belgrade(db):
     rows = db.execute("SELECT name FROM guests where city = 'Belgrade' ORDER BY name").fetchall()
-    assert rows == [('Ann',), ('Vera',)]
+    assert rows == [('Anna',), ('Vera',)]
 
 #test_guests_without_bookings: запрос 7 возвращает только Gleb;
 def test_guests_without_bookings(db):
